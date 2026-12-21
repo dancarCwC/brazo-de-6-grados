@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brazo XK-LS5B · Base (lazo 101)</title>
+<style>
+  :root { --azul:#0B3C7D; --dorado:#D9A21B; --fondo:#f4f6fa; --tinta:#1f2937; --suave:#6b7280;
+          --borde:#dfe3ea; --ok:#1d7a46; --aviso:#b26b00; --critico:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:var(--fondo); color:var(--tinta); }
+  header { background:var(--azul); color:#fff; padding:12px 24px; display:flex; align-items:center; gap:16px; }
+  header h1 { font-size:18px; margin:0; font-weight:600; flex:1; }
+  header .chip { background:rgba(255,255,255,.15); padding:4px 10px; border-radius:12px; font-size:13px; }
+  header button { background:var(--dorado); color:#1b1b1b; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { padding:18px 24px; max-width:1280px; margin:0 auto; }
+  .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:14px 16px; }
+  .fila { display:grid; gap:14px; margin-bottom:14px; }
+  .tiles { grid-template-columns: repeat(6, 1fr); }
+  .tile .et { font-size:12px; color:var(--suave); }
+  .tile .val { font-size:26px; font-weight:600; margin-top:2px; font-variant-numeric: tabular-nums; }
+  .tile .uni { font-size:13px; color:var(--suave); margin-left:3px; }
+  .graf { grid-template-columns: 2fr 1fr; }
+  .graf canvas { width:100% !important; height:260px !important; }
+  h2 { font-size:14px; margin:0 0 10px; color:var(--azul); }
+  .estado { display:inline-flex; align-items:center; gap:6px; font-size:18px; font-weight:600; }
+  .estado .ic { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .mando { grid-template-columns: 1fr 1fr 1fr; }
+  label { font-size:12px; color:var(--suave); display:block; margin:6px 0 3px; }
+  input, select { width:100%; padding:7px 8px; border:1px solid var(--borde); border-radius:6px; font-size:14px; }
+  .g4 { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; }
+  .g5 { display:grid; grid-template-columns: repeat(5, 1fr); gap:6px; }
+  button.acc { background:var(--azul); color:#fff; border:0; border-radius:6px; padding:8px 12px; margin-top:8px; cursor:pointer; font-size:13px; }
+  button.acc.sec { background:#e8edf5; color:var(--azul); }
+  button:disabled { background:#e5e7eb !important; color:#9ca3af !important; cursor:not-allowed; }
+  .bloqueo { font-size:12px; color:var(--aviso); margin-top:8px; display:none; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--borde); }
+  th { color:var(--suave); font-weight:500; font-size:12px; }
+  .sev { font-weight:600; font-size:12px; }
+  .sev.CRITICA { color:var(--critico); } .sev.ALTA { color:var(--aviso); }
+  .abajo { grid-template-columns: 3fr 2fr; }
+  #login { max-width:360px; margin:80px auto; }
+  #msg { font-size:13px; margin-top:8px; min-height:18px; }
+  .pie { font-size:12px; color:var(--suave); margin-top:6px; }
+  @media (max-width: 1000px) { .tiles { grid-template-columns: repeat(3, 1fr); } .graf, .mando, .abajo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Brazo XK-LS5B · Base (lazo 101) · Laboratorio de Control UMSA</h1>
+  <span class="chip" id="quien">sin sesión</span>
+  <button id="salir" style="display:none">Salir</button>
+</header>
+
+<section id="login" class="tarjeta">
+  <h2>Ingreso</h2>
+  <form id="flogin">
+    <label for="u">Usuario</label><input id="u" autocomplete="username" required>
+    <label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required>
+    <button class="acc" type="submit">Ingresar</button>
+  </form>
+  <div id="msg"></div>
+</section>
+
+<main id="app" style="display:none">
+  <div class="fila tiles">
+    <div class="tarjeta tile"><div class="et">PV · posición medida</div><div class="val"><span id="pv">–</span><span class="uni">°</span></div></div>
+    <div class="tarjeta tile"><div class="et">SP · consigna</div><div class="val"><span id="sp">–</span><span class="uni">°</span></div></div>
+    <div class="tarjeta tile"><div class="et">MV · frecuencia de paso</div><div class="val"><span id="mv">–</span><span class="uni">Hz</span></div></div>
+    <div class="tarjeta tile"><div class="et">DV · deslizamiento</div><div class="val"><span id="dv">–</span><span class="uni">°</span></div></div>
+    <div class="tarjeta tile"><div class="et">Estado del controlador</div><div class="estado" id="estado"><span class="ic"></span><span>–</span></div></div>
+    <div class="tarjeta tile"><div class="et">Eficiencia homeostática (10 min, ±1°)</div><div class="val"><span id="kpi">–</span><span class="uni">%</span></div></div>
+  </div>
+
+  <div class="fila graf">
+    <div class="tarjeta"><h2>Posición de la base · últimos 60 s</h2><canvas id="gpos"></canvas></div>
+    <div class="tarjeta"><h2>Frecuencia de paso (MV) · últimos 60 s</h2><canvas id="gmv"></canvas></div>
+  </div>
+
+  <div class="fila mando">
+    <div class="tarjeta">
+      <h2>Consigna y modo</h2>
+      <label for="insp">Consigna (grados, −300 a 300)</label>
+      <input id="insp" type="number" step="0.5" min="-300" max="300" value="0">
+      <button class="acc" data-perm="SP_ESCRIBIR" id="bsp">Enviar consigna</button>
+      <label for="inmodo">Ley de control</label>
+      <select id="inmodo"><option value="SIN_CONTROL">Sin control</option><option value="DZ">D(z) ecuación de diferencias</option>
+        <option value="LQR">LQR con observador</option><option value="MANUAL">Manual (frecuencia fija)</option></select>
+      <button class="acc" data-perm="MODO_ESCRIBIR" id="bmodo">Cambiar modo</button>
+      <div class="bloqueo">Su rol solo permite observar: los mandos están deshabilitados.</div>
+    </div>
+    <div class="tarjeta">
+      <h2>Órdenes al controlador</h2>
+      <button class="acc" data-perm="COMANDO_ENVIAR" data-orden="ARRANCAR">Arrancar</button>
+      <button class="acc sec" data-perm="COMANDO_ENVIAR" data-orden="PARAR">Parar</button>
+      <button class="acc sec" data-perm="COMANDO_ENVIAR" data-orden="RECONOCER">Reconocer falla</button>
+      <button class="acc sec" data-perm="COMANDO_ENVIAR" data-orden="REREFERENCIAR">Re-referenciar pulsos</button>
+      <label>Último comando</label><div id="ultcmd" class="pie">–</div>
+      <div class="bloqueo">Su rol solo permite observar: los mandos están deshabilitados.</div>
+    </div>
+    <div class="tarjeta">
+      <h2>Sintonía en vivo</h2>
+      <label>D(z): b0 · b1 · a1 · a2</label>
+      <div class="g4"><input id="b0"><input id="b1"><input id="a1"><input id="a2"></div>
+      <button class="acc" data-perm="GANANCIAS_ESCRIBIR" id="bdz">Enviar D(z)</button>
+      <label>LQR: K1 · K2 · K3 · K4 · Kr</label>
+      <div class="g5"><input id="K1"><input id="K2"><input id="K3"><input id="K4"><input id="Kr"></div>
+      <button class="acc" data-perm="GANANCIAS_ESCRIBIR" id="blqr">Enviar LQR</button>
+      <div class="bloqueo">Su rol solo permite observar: los mandos están deshabilitados.</div>
+    </div>
+  </div>
+
+  <div class="fila abajo">
+    <div class="tarjeta">
+      <h2>Alarmas activas</h2>
+      <table><thead><tr><th>Severidad</th><th>Variable</th><th>Tipo</th><th>Desde</th><th>Mensaje</th><th></th></tr></thead>
+        <tbody id="talarmas"><tr><td colspan="6">–</td></tr></tbody></table>
+    </div>
+    <div class="tarjeta">
+      <h2>Comandos recientes</h2>
+      <table><thead><tr><th>#</th><th>Usuario</th><th>Comando</th><th>Estado</th></tr></thead>
+        <tbody id="tcmd"><tr><td colspan="4">–</td></tr></tbody></table>
+      <div class="pie" id="red">–</div>
+    </div>
+  </div>
+</main>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

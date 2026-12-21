@@ -1,0 +1,13 @@
+{
+  "puerto": "auto",
+  "baudios": 115200,
+  "esclavo": 1,
+  "timeout_s": 0.05,
+  "periodo_s": 0.1,
+  "periodo_comandos_s": 0.25,
+  "periodo_estadistica_s": 10,
+  "dsn": "host=localhost port=5432 dbname=brazo6gdl user=postgres",
+  "pasarela_tcp": 5020,
+  "pasarela_ip": "127.0.0.1",
+  "buffer_max": 50000
+}
