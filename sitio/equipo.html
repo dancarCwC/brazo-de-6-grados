@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brazo Robótico de 6 GDL - Laboratorio Control y Sistemas - Ingeniería Electrónica - UMSA</title>
+<meta name="description" content="Brazo Robótico de 6 GDL (XK-LS5B) — Laboratorio Control y Sistemas, Ingeniería Electrónica, Facultad de Ingeniería, UMSA. Versión II-2026.">
+<link rel="icon" href="img/umsa.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+</head>
+<body data-pagina="equipo">
+<main>
+<div class="titulo-seccion" style="margin-top:0"><div><h2>Versión II-2026</h2><p>Laboratorio Control y Sistemas · Ingeniería Electrónica · Facultad de Ingeniería · UMSA</p></div></div>
+<div class="titulo-seccion"><div><h2>Asignaturas</h2></div></div>
+<div class="personas" id="asignaturas"></div>
+<div class="titulo-seccion"><div><h2>Integrantes</h2></div></div>
+<div class="personas"><div class="tarjeta persona"><span class="avatar" style="--c:#f08a24">CC</span><div><b>Cristhian Daniel Cari Uluri</b><small>ETN-902 · Sistemas de Control II</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#2563eb">DN</span><div><b>Diego Josue Nina Fernandez</b><small>ETN-902 · Sistemas de Control II</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#7c3aed">DC</span><div><b>Daniela Jhanin Callata Bautista</b><small>ETN-1034 · Aplicación de Técnicas de Control</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#0891b2">GV</span><div><b>Giovanni Alexander Villca Yarari</b><small>ETN-1034 · Aplicación de Técnicas de Control</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#059669">CG</span><div><b>Christian Yamil Gutierrez Ponce</b><small>ETN-1000 · Bases de Datos</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#db2777">NM</span><div><b>Natalia Katerina Morales Corico</b><small>ETN-1000 · Bases de Datos</small></div></div></div>
+<div class="titulo-seccion"><div><h2>Docentes y auxiliares</h2></div></div>
+<div class="personas" id="docentes"><div class="tarjeta persona"><span class="avatar" style="--c:#334155">JN</span><div><b>Ing. Jorge Antonio Nava Amador</b><small>Docente · ETN-902, ETN-1034, ETN-1000</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#64748b">FP</span><div><b>Univ. Fabián Manuel Plata Vargas</b><small>Auxiliar</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#64748b">LA</span><div><b>Univ. Limber Ajnota Cahuaya</b><small>Auxiliar</small></div></div><div class="tarjeta persona"><span class="avatar" style="--c:#64748b">FC</span><div><b>Univ. Franz Choque</b><small>Auxiliar</small></div></div></div>
+</main>
+<script src="js/datos.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/visor.js"></script>
+<script>
+$('#asignaturas').innerHTML = asignaturasListas().map(a => `<div class="tarjeta persona"><span class="avatar" style="--c:#0B3C7D">${escapar(a.sigla.replace('ETN-', ''))}</span><div><b>${escapar(a.sigla)} · ${escapar(a.nombre)}</b><small>${escapar(a.docente)}</small></div></div>`).join('');
+const otros = [...new Set(asignaturasListas().map(a => a.docente))].filter(d => !/Nava/.test(d));
+const ini = d => d.replace(/^Ing\.\s*/, '').split(' ').filter(Boolean).map(x => x[0]).slice(0, 2).join('');
+$('#docentes').firstElementChild.insertAdjacentHTML('afterend', otros.map(d => `<div class="tarjeta persona"><span class="avatar" style="--c:#334155">${escapar(ini(d))}</span><div><b>${escapar(d)}</b><small>Docente · ${escapar(asignaturasListas().filter(a => a.docente === d).map(a => a.sigla).join(', '))}</small></div></div>`).join(''));
+</script>
+
+</body>
+</html>
